@@ -3,6 +3,10 @@ bin-debug/
 bin-release/
 [Oo]bj/
 [Bb]in/
+.vs/
+SetupLiteTM/Debug
+SetupLiteTM/Release
+
 
 # Other files and folders
 .settings/

@@ -1,0 +1,28 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Compile Update="FrmAbout.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="FrmMain.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="FrmTestCaseEdit.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="FrmTestCaseManagement.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="FrmTestConfig.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="ToastForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Update="FrmAbout.en-US.resx">
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+  </ItemGroup>
+</Project>

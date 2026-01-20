@@ -1,0 +1,80 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <Platforms>AnyCPU;x64</Platforms>
+    <SupportedOSPlatformVersion>7.0</SupportedOSPlatformVersion>
+    <ApplicationIcon>Docs\LiteTM.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
+    <NoWarn>1701;1702;CA1416</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <NoWarn>1701;1702;CA1416</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
+    <NoWarn>1701;1702;CA1416</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <NoWarn>1701;1702;CA1416</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Common\MQTTClientHelper.cs" />
+    <Compile Remove="Common\MQTTServerHelper.cs" />
+    <Compile Remove="Common\MqttService.cs" />
+    <Compile Remove="Common\MySqlHelper.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Docs\LiteTM.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Http.Abstractions" Version="2.3.0" />
+    <PackageReference Include="Microsoft.International.Converters.PinYinConverter" Version="1.0.0" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+    <PackageReference Include="NPOI" Version="2.7.5" />
+    <PackageReference Include="SourceGear.sqlite3" Version="3.50.4.2" />
+    <PackageReference Include="System.Data.SQLite" Version="2.0.2" />
+    <PackageReference Include="System.Data.SQLite.Core" Version="1.0.119" />
+    <PackageReference Include="ZXing.Net" Version="0.16.10" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Update="FrmTestReportItemQuick.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="FrmTestReport.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="FrmTestCaseInsert.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="FrmTestReportSelect.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="FrmTestSuiteSelectTestCase.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="FrmTestSuiteDetail.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="FrmTestSuiteManagement.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="FrmTestProject.cs">
+      <SubType>Form</SubType>
+    </Compile>
+  </ItemGroup>
+
+</Project>

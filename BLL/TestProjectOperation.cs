@@ -1,0 +1,109 @@
+﻿// Copyright (c) 2025 LiteTM. All rights reserved.
+// Licensed under the MIT License. See LICENSE file in the project root for full license information.
+// Author: JasonYao <yaozhikui@sina.com>
+
+using Common;
+using LiteTM.Models;
+namespace LiteTM.BLL
+{
+    public class TestProjectOperation
+    {
+       #region 获取Test Project
+
+        public static bool GetTestProjectFromSQLite(SQLiteHelper sQLiteHelper, out List<ProjectModel> projects)
+        {
+            projects = new List<ProjectModel>();
+            string sqliteSQL = string.Format("SELECT id,name,status,build,note,module,creator,create_time FROM project");
+            var dataTable = sQLiteHelper.ExecuteDataset(sqliteSQL, null).Tables[0];
+
+            if (dataTable.Rows.Count > 0 )
+            {
+                for (int i = 0; i < dataTable.Rows.Count; i++)
+                {
+                    ProjectModel project = new ProjectModel();
+
+                    //project = JsonConvert.DeserializeObject<ProjectModel>(dataTable.Rows[i][1].ToString());
+                    project.Id = dataTable.Rows[i][0].ToString();  //放后面不会被冲掉
+                    project.Name = dataTable.Rows[i][1].ToString();
+                    project.Status = dataTable.Rows[i][2].ToString();
+                    project.Build = dataTable.Rows[i][3].ToString();
+                    project.Note = dataTable.Rows[i][4].ToString();
+                    project.Module = dataTable.Rows[i][5].ToString();
+                    project.Creator = dataTable.Rows[i][6].ToString();
+                    project.CreateTime = dataTable.Rows[i][7].ToString();
+                    projects.Add(project);
+                }
+                return true;
+            }
+            return false;
+        }
+
+        #endregion
+
+        /// <summary>
+        /// 保存project，包括更新和新建
+        /// </summary>
+        /// <param name="sQLiteHelper"></param>
+        /// <param name="project"></param>
+        /// <returns></returns>
+        public static bool SaveTestProjectToSQLite(SQLiteHelper sQLiteHelper, ProjectModel p)
+        {
+            string sqliteSQL = "";
+            int projectId = 0;
+            
+            //int id = StringHelper.StringToInt(p.Id);
+
+            if (p == null) { return false; }
+
+            if(!string.IsNullOrEmpty(p.Id)) 
+            {
+                projectId= StringHelper.StringToInt(p.Id);
+            }                              
+          
+
+            if (projectId > 0)  //说明已存在project
+            {
+                sqliteSQL = string.Format("UPDATE project SET name='{0}', build='{1}', status='{2}', note='{3}', module='{4}', creator='{5}', create_time='{6}' "
+                            + "WHERE id={7}", p.Name, p.Build, p.Status, p.Note, p.Module, p.Creator, p.CreateTime, projectId);
+            }
+            else 
+            {
+                sqliteSQL = string.Format("INSERT INTO project(name,status,build,note,module,creator,create_time) VALUES('{0}','{1}','{2}','{3}','{4}','{5}','{6}')", 
+                                 p.Name,p.Status,p.Build,p.Note,p.Module,p.Creator,p.CreateTime);
+            }
+            
+
+            try
+            {
+                sQLiteHelper.ExecuteNonQuery(sqliteSQL);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="sQLiteHelper"></param>
+        /// <param name="p"></param>
+        /// <returns></returns>
+        public static bool RemoveTestProjectFromSQLite(SQLiteHelper sQLiteHelper, ProjectModel p)
+        {
+            if (p == null) { return false; }    
+
+            string sqliteSQL = string.Format("DELETE FROM project WHERE name='{0}' and build='{1}'",p.Name, p.Build);
+            try
+            {
+                sQLiteHelper.ExecuteNonQuery(sqliteSQL);
+                return true;
+            }
+            catch (Exception ex) 
+            {
+                return false;
+            }
+        }
+    }
+}

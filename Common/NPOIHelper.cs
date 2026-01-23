@@ -2,6 +2,7 @@
 using NPOI;
 using NPOI.HPSF;
 using NPOI.HSSF.UserModel;
+using NPOI.HSSF.Util;
 using NPOI.SS.Formula.Eval;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
@@ -14,6 +15,8 @@ using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Web;
+using BorderStyle = NPOI.SS.UserModel.BorderStyle;
+using HorizontalAlignment = NPOI.SS.UserModel.HorizontalAlignment;
 
 
 namespace Common
@@ -918,7 +921,8 @@ namespace Common
 
         // C#
         public static void UpdateExcel(string outputFile, string sheetname, string[] updateData, int coluid, int rowid)
-        {
+        {           
+
             if (string.IsNullOrEmpty(outputFile)) throw new ArgumentNullException(nameof(outputFile));
             if (updateData == null) throw new ArgumentNullException(nameof(updateData));
 
@@ -928,6 +932,8 @@ namespace Common
                 // Open workbook (handles .xls and .xlsx)
                 workbook = OpenWorkbook(outputFile);
 
+                ICellStyle defaultStyle = CreateDataStyle(workbook, HorizontalAlignment.Left, HSSFColor.Grey50Percent.Index, HSSFColor.White.Index);
+
                 // Get or create sheet
                 ISheet sheet = workbook.GetSheet(sheetname) ?? workbook.CreateSheet(sheetname);
 
@@ -936,7 +942,7 @@ namespace Common
                     int r = i + rowid;
                     IRow row = sheet.GetRow(r) ?? sheet.CreateRow(r);
                     ICell cell = row.GetCell(coluid) ?? row.CreateCell(coluid);
-                    cell.SetCellValue(updateData[i] ?? string.Empty);
+                    cell.SetCellValue(updateData[i] ?? string.Empty);                    
                 }
 
                 for (int col = 0; col < sheet.GetRow(0).LastCellNum; col++)
@@ -946,8 +952,35 @@ namespace Common
 
                 for(int row = 0; row <= sheet.LastRowNum; row++)
                 {
-                    sheet.AutoSizeRow(row);
+                    sheet.AutoSizeRow(row);                   
+                   
                 }
+
+                int maxCol = sheet.GetRow(0)?.LastCellNum ?? 0;
+                for (int row = 0; row <= sheet.LastRowNum; row++)
+                {
+                    IRow currentRow = sheet.GetRow(row);
+                    if (currentRow == null) continue; // 或： currentRow = sheet.CreateRow(row);
+
+                    for (int col = 0; col < maxCol; col++)
+                    {
+                        ICell cell = currentRow.GetCell(col);
+                        if (cell == null||cell.CellType==CellType.Blank)
+                        {
+                            // 选项 A：跳过（保持原有空单元格）
+                            continue;
+                            // 选项 B：创建并设置默认值/样式（如果需要在所有单元格上强制样式）
+                            // cell = currentRow.CreateCell(col);
+                            // cell.SetCellValue(string.Empty);
+                        }
+                        else
+                        {
+                            cell.CellStyle = defaultStyle;
+                        }
+                        
+                    }
+                }
+
 
                 // Persist changes (overwrite file)
                 SaveWorkbook(workbook, outputFile);
@@ -957,6 +990,35 @@ namespace Common
                 // Dispose workbook if possible (XSSFWorkbook implements IDisposable in some NPOI versions)
                 (workbook as IDisposable)?.Dispose();
             }
+        }
+
+
+        /// <summary>
+        /// 创建默认数据行样式
+        /// </summary>
+        private static ICellStyle CreateDataStyle(IWorkbook workbook, HorizontalAlignment horizontalAlignment, short fontColor, short foreGroundColor)
+        {
+            ICellStyle style = workbook.CreateCellStyle();
+            IFont font = workbook.CreateFont();
+
+            font.FontName = "微软雅黑";
+            font.FontHeightInPoints = 10;
+            font.Color = fontColor;
+
+            style.SetFont(font);
+            style.Alignment = horizontalAlignment;
+            style.VerticalAlignment = VerticalAlignment.Center;
+            style.FillForegroundColor = foreGroundColor;
+            style.FillPattern = FillPattern.SolidForeground;  //这句一定要，否则上面一句不起效
+            style.WrapText = true;
+
+            // 设置边框
+            style.BorderBottom = BorderStyle.Thin;
+            style.BorderLeft = BorderStyle.Thin;
+            style.BorderRight = BorderStyle.Thin;
+            style.BorderTop = BorderStyle.Thin;
+
+            return style;
         }
 
         /// <summary>
@@ -1134,6 +1196,11 @@ namespace Common
                 FileStream readfile = new FileStream(outputFile, FileMode.Open, FileAccess.Read);
 
                 HSSFWorkbook hssfworkbook = new HSSFWorkbook(readfile);
+
+                //IWorkbook workbook = Path.GetExtension(filePath).ToLower() == ".xlsx"
+                //    ? new XSSFWorkbook(fs)
+                //    : new HSSFWorkbook(fs) as IWorkbook;
+
                 for (int i = 0; i < hssfworkbook.NumberOfSheets; i++)
                 {
                     arrayList.Add(hssfworkbook.GetSheetName(i));

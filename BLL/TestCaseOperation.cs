@@ -44,30 +44,60 @@ namespace LiteTM.BLL
             {
                 whereSQL += string.Format(" and test_type = '{0}'", type);
             }
-            if (!string.IsNullOrEmpty(module))
-            {
-                whereSQL += string.Format(" and module = '{0}'", module);
-            }
-            if(!string.IsNullOrEmpty(note))
-            {
-                whereSQL += string.Format(" and JSON_EXTRACT(test_case, '$.notes') LIKE '%{0}%'", note);
-            }         
+            //if (!string.IsNullOrEmpty(module))
+            //{
+            //    whereSQL += string.Format(" and module = '{0}'", module);
+            //}
+            //if(!string.IsNullOrEmpty(note))
+            //{
+            //    whereSQL += string.Format(" and JSON_EXTRACT(test_case, '$.notes') LIKE '%{0}%'", note);
+            //}         
 
             sqliteSQL = string.Format("SELECT test_case FROM test_case WHERE {0}", whereSQL);
 
 
             var dataTable = sQLiteHelper.ExecuteDataset(sqliteSQL, null).Tables[0];
 
-            if (dataTable.Rows.Count == 1 )
-                //&& !string.IsNullOrEmpty(dataTable.Rows[0][0].ToString()))
+            if (dataTable.Rows.Count == 1)
+            //&& !string.IsNullOrEmpty(dataTable.Rows[0][0].ToString()))
             {
                 //for(int i = 0; i < dataTable.Rows.Count; i++)
                 //{
-                     testCases = JsonConvert.DeserializeObject< List<QuickTestCase>>(dataTable.Rows[0][0].ToString());
-                                      
+                testCases = JsonConvert.DeserializeObject<List<QuickTestCase>>(dataTable.Rows[0][0].ToString());
+
+                for (int i = testCases.Count - 1; i >= 0; i--)
+                {
+                    if (!string.IsNullOrEmpty(module))
+                    {
+                        if (testCases[i].item == module)
+                        {
+                            continue;
+                        }
+                        else
+                        {
+                            testCases.RemoveAt(i);
+                        }
+                    }
+                }
+
+                for (int i = testCases.Count - 1; i >= 0; i--)
+                {
+                    if (!string.IsNullOrEmpty(note))
+                    {
+                        if (testCases[i].notes.Contains(note))
+                        {
+                            continue;
+                        }
+                        else
+                        {
+                            testCases.RemoveAt(i);
+                        }
+                    }
+                }
+
                 //}
 
-                sortedTestCases= testCases.OrderBy(tc=>Convert.ToDouble(tc.caseId)).ToList();  //按照转换为double以后再排序
+                sortedTestCases = testCases.OrderBy(tc => Convert.ToDouble(tc.caseId)).ToList();  //按照转换为double以后再排序
                 return true;
             }
             return false;
@@ -101,18 +131,23 @@ namespace LiteTM.BLL
 
             modules = new Dictionary<string, string>();
 
-            string sqliteSQL = string.Format("SELECT JSON_EXTRACT(test_case, '$.item') as module FROM test_case WHERE project='{0}' and test_type='{1}'", project, type);
+            string sqliteSQL = string.Format("SELECT test_case FROM test_case WHERE project='{0}' and test_type='{1}'", project, type);
+            //string sqliteSQL = string.Format("SELECT JSON_EXTRACT(test_case, '$.item') as module FROM test_case WHERE project='{0}' and test_type='{1}'", project, type);
             var dataTable = sQLiteHelper.ExecuteDataset(sqliteSQL, null).Tables[0];
 
             if (dataTable.Rows.Count > 0)
             {
-                for (int i = 0; i < dataTable.Rows.Count; i++)
+                for (int i = 0; i < dataTable.Rows.Count; i++)  //每一行是一个json数组，其实一个project和type只有一行
                 {
-                    var moduleName = dataTable.Rows[i][0].ToString();
-                    if (!modules.ContainsKey(moduleName))
+                    var cases = JsonConvert.DeserializeObject<List<QuickTestCase>>(dataTable.Rows[i][0].ToString());
+                    foreach (var testCase in cases)
                     {
-                        modules.Add(moduleName, moduleName);
-                    }
+                        var moduleName = testCase.item;
+                        if (!modules.ContainsKey(moduleName))
+                        {
+                            modules.Add(moduleName, moduleName);
+                        }
+                    }                    
                 }
                 return true;
             }

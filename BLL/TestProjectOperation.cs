@@ -4,6 +4,7 @@
 
 using Common;
 using LiteTM.Models;
+using Newtonsoft.Json;
 namespace LiteTM.BLL
 {
     public class TestProjectOperation
@@ -104,6 +105,35 @@ namespace LiteTM.BLL
             {
                 return false;
             }
+        }
+
+
+        public static bool GetTestModuleFromSQLite(SQLiteHelper sQLiteHelper, string project, string type, out Dictionary<string, string> modules)
+        {
+
+            modules = new Dictionary<string, string>();
+
+            string sqliteSQL = string.Format("SELECT module FROM project WHERE name='{0}'", project);
+            //string sqliteSQL = string.Format("SELECT JSON_EXTRACT(test_case, '$.item') as module FROM test_case WHERE project='{0}' and test_type='{1}'", project, type);
+            var dataTable = sQLiteHelper.ExecuteDataset(sqliteSQL, null).Tables[0];
+
+            if (dataTable.Rows.Count > 0)
+            {
+                for (int i = 0; i < dataTable.Rows.Count; i++)  //每一行是一个json数组，其实一个project和type只有一行
+                {
+                    var cases = JsonConvert.DeserializeObject<List<QuickTestCase>>(dataTable.Rows[i][0].ToString());
+                    foreach (var testCase in cases)
+                    {
+                        var moduleName = testCase.item;
+                        if (!modules.ContainsKey(moduleName))
+                        {
+                            modules.Add(moduleName, moduleName);
+                        }
+                    }
+                }
+                return true;
+            }
+            return false;
         }
     }
 }

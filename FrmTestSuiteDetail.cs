@@ -364,31 +364,31 @@ namespace LiteTM
             tbBuild.ReadOnly = false;
 
             var sortedTestCases = new List<QuickTestCase>();
-            if (dgvTestSuite.Rows.Count > 0)
+            //if (dgvTestSuite.Rows.Count > 0)
+            //{
+            var build = tbBuild.Text.Trim();
+            var project = tbProject.Text.Trim();
+            var testType = tbTestType.Text.Trim();
+            var suiteName = tbSuiteName.Text.Trim();
+            if (string.IsNullOrEmpty(build) || string.IsNullOrEmpty(project) || string.IsNullOrEmpty(testType) || string.IsNullOrEmpty(suiteName))
             {
-                var build = tbBuild.Text.Trim();
-                var project = tbProject.Text.Trim();
-                var testType = tbTestType.Text.Trim();
-                var suiteName = tbSuiteName.Text.Trim();
-                if (string.IsNullOrEmpty(build) || string.IsNullOrEmpty(project) || string.IsNullOrEmpty(testType) || string.IsNullOrEmpty(suiteName))
-                {
-                    MessageBox.Show("请填写项目，测试类型，Build信息和套件名", "提示");
-                    return;
-                }
-                if (TestSuiteOperation.SaveAsTestSuiteToSQLite(Program.SQLiteHelper, dgvTestSuite, project, build, testType, suiteName, out sortedTestCases))
-                {
-                    //按照CaseId重新排序，如下只是string比较
-                    //dgvTestSuite.Sort(dgvTestSuite.Columns["CaseIdColumn"], System.ComponentModel.ListSortDirection.Ascending); 
-
-                    FilloutDataGridView(dgvTestSuite, sortedTestCases);
-
-                    ToastHelper.Show("Test Suite 已成功保存到数据库", "middle", 1000);
-                }
+                MessageBox.Show("请填写项目，测试类型，Build信息和套件名", "提示");
+                return;
             }
-            else
+            if (TestSuiteOperation.SaveAsTestSuiteToSQLite(Program.SQLiteHelper, dgvTestSuite, project, build, testType, suiteName, out sortedTestCases, true))
             {
-                MessageBox.Show("测试套件已经存在", "提示");
+                //按照CaseId重新排序，如下只是string比较
+                //dgvTestSuite.Sort(dgvTestSuite.Columns["CaseIdColumn"], System.ComponentModel.ListSortDirection.Ascending); 
+
+                FilloutDataGridView(dgvTestSuite, sortedTestCases);
+
+                ToastHelper.Show("Test Suite 已成功保存到数据库", "middle", 1000);
             }
+            //}
+            //else
+            //{
+            //    MessageBox.Show("测试套件已经存在", "提示");
+            //}
 
         }
 

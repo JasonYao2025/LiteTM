@@ -431,6 +431,22 @@ private void dgvTestReport_CellFormatting(object sender, DataGridViewCellFormatt
 
 
 
+### Issue6:  按照名称首字母排序
+
+```
+ // 按module排序（不区分大小写，汉字按拼音首字母）
+ sortedModules = modules.OrderBy(kv =>
+ {
+     var name = kv.Key ?? string.Empty;
+     if (string.IsNullOrEmpty(name)) return string.Empty;
+     var key = StringHelper.GetFirstPinyin(name) ?? string.Empty;
+     return key.ToUpperInvariant();
+ })
+    .ToDictionary(kv => kv.Key, kv => kv.Value);
+```
+
+
+
 ## 五、制作安装包
 
 https://blog.csdn.net/u013488847/article/details/83348422  自定义安装包制作

@@ -270,6 +270,8 @@ namespace Common
                 ICellStyle currentFailStyle = (rowIndex % 2 == 0) ? failEvenResultStyle : failOddResultStyle; //根据行号奇偶选择样式
                 ICellStyle currentDefaultStyle = (rowIndex % 2 == 0) ? defaultEvenResultStyle : defaultOddResultStyle; //根据行号奇偶选择样式
 
+                int maxLinesInRow = 1; // 用于计算行高
+
                 for (int colIndex = 0; colIndex < dataGridView.Columns.Count; colIndex++)
                 {
                     if (!dataGridView.Columns[colIndex].Visible) continue;
@@ -279,14 +281,18 @@ namespace Common
 
                     ///奇偶行设定不同的背景色
                     bool isMergeColumn = false;
-                    foreach (var num in mergeColumns)
+                    if (mergeColumns != null)
                     {
-                        if (colIndex == num)   //判断是否是合并列，只要是，循环退出
+                        foreach (var num in mergeColumns)
                         {
-                            isMergeColumn = true;
-                            break;
+                            if (colIndex == num)   //判断是否是合并列，只要是，循环退出
+                            {
+                                isMergeColumn = true;
+                                break;
+                            }
                         }
                     }
+
                     if (!isMergeColumn)   //非合并列，隔行设背景色
                     {
                         cell.CellStyle = currentStyle;
@@ -300,7 +306,7 @@ namespace Common
                     // 针对"Test Result"列（第5列）设置特殊颜色
                     if (colIndex == resultCol) // Test Result列索引
                     {
-                        string status = dgvRow.Cells[colIndex].Value.ToString();
+                        string status = dgvRow.Cells[colIndex].Value?.ToString() ?? string.Empty;
 
                         if (status == "Pass")
                         {
@@ -323,14 +329,27 @@ namespace Common
                         cell.SetCellValue(rowIndex + 1); // 设置序号，从1开始
                     }
 
+                    // 统计当前单元格文本的行数（考虑换行符）
+                    string cellText = GetCellValue(cell);
+                    if (!string.IsNullOrEmpty(cellText))
+                    {
+                        var lines = cellText.Split(new[] { "\r\n", "\n" }, StringSplitOptions.None);
+                        if (lines.Length > maxLinesInRow) maxLinesInRow = lines.Length;
+                    }
 
                     // 自动调整列宽
                     sheet.AutoSizeColumn(colIndex);
                 }
-                sheet.AutoSizeRow(rowIndex);  //自动调整行高
 
-                // 设置行高
-                //excelRow.HeightInPoints = 20;
+                // 根据最大行数计算行高（单位：点）
+                // 每行文本大约占 15pt（可根据字体大小调整），最小 20pt，上限 200pt
+                double approximatePerLinePt = 15.0;
+                double calculatedHeight = Math.Max(20.0, maxLinesInRow * approximatePerLinePt);
+                calculatedHeight = Math.Min(calculatedHeight, 200.0);
+                excelRow.HeightInPoints = (float)calculatedHeight;
+
+                // 保留原来的注释：不再使用 AutoSizeRow（部分 NPOI 版本可能没有该方法）
+                // sheet.AutoSizeRow(rowIndex);  //自动调整行高
             }
 
 

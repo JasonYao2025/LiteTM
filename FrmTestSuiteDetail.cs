@@ -15,14 +15,15 @@ namespace LiteTM
     {
         private ContextMenuStrip ctxMenu;
         DGViewHelper dtGridHelper;
+        Dictionary<string, List<string>> TestPlans;
 
-   
         List<int> SelectedRows = new List<int>(); //记录多选的行号        
 
         public FrmTestSuiteDetail(DataGridViewRow dataGridRow, string project, string testType, string build)
         {
             InitializeComponent();
 
+            
             //用Lable做分割线
             //labelSplit.AutoSize= false;
             labelSplit.Width = 1;
@@ -33,12 +34,21 @@ namespace LiteTM
             this.Icon = new Icon(System.Environment.CurrentDirectory + @"\LiteTM.ico");
 
             var targetTestCase = new List<QuickTestCase>();
+            
+            
 
             if (dataGridRow != null && dataGridRow.Cells.Count > 0)
             {
                 tbProject.Text = dataGridRow.Cells["ProjectColumn"].Value.ToString();
                 tbTestType.Text = dataGridRow.Cells["TypeColumn"].Value.ToString();
-                tbBuild.Text = dataGridRow.Cells["BuildColumn"].Value.ToString();
+
+                if (TestPlanOperation.GetTestPlanFromSQLite(Program.SQLiteHelper, out TestPlans))
+                {
+                    combBuild.DataSource = TestPlans[tbProject.Text];
+                }
+
+                combBuild.Text = dataGridRow.Cells["BuildColumn"].Value.ToString();
+             
                 tbSuiteName.Text = dataGridRow.Cells["SuiteNameColumn"].Value.ToString();
 
                 string json = JsonConvert.SerializeObject(dataGridRow.Cells["TestCasesColumn"].Value);
@@ -50,7 +60,12 @@ namespace LiteTM
             {
                 tbProject.Text = project;
                 tbTestType.Text = testType;
-                tbBuild.Text = build;
+
+                if (TestPlanOperation.GetTestPlanFromSQLite(Program.SQLiteHelper, out TestPlans))
+                {
+                    combBuild.DataSource = TestPlans[project];
+                }
+                combBuild.Text = build;
                 //如果没有传入数据，则创建一个空的DataGridView
                 FilloutDataGridView(dgvTestSuite, targetTestCase);
             }
@@ -67,7 +82,7 @@ namespace LiteTM
             var sortedTestCases = new List<QuickTestCase>();
             if (dgvTestSuite.Rows.Count > 0)
             {
-                var build = tbBuild.Text.Trim();
+                var build = combBuild.Text.Trim();  
                 var project = tbProject.Text.Trim();
                 var testType = tbTestType.Text.Trim();
                 var suiteName = tbSuiteName.Text.Trim();
@@ -224,7 +239,7 @@ namespace LiteTM
 
         private void btnClearSuite_Click(object sender, EventArgs e)
         {
-            var build = tbBuild.Text.Trim();
+            var build = combBuild.Text.Trim();
             var project = tbProject.Text.Trim();
             var testType = tbTestType.Text.Trim();
             if (string.IsNullOrEmpty(build) || string.IsNullOrEmpty(project) || string.IsNullOrEmpty(testType))
@@ -287,7 +302,7 @@ namespace LiteTM
         /// <param name="e"></param>
         private void btAddCase_Click(object sender, EventArgs e)
         {
-            var build = tbBuild.Text.Trim();
+            var build = combBuild.Text.Trim();
             var project = tbProject.Text.Trim();
             var testType = tbTestType.Text.Trim();
             if (string.IsNullOrEmpty(build) || string.IsNullOrEmpty(project) || string.IsNullOrEmpty(testType))
@@ -302,7 +317,7 @@ namespace LiteTM
 
         private void btnRemove_Click(object sender, EventArgs e)
         {
-            var build = tbBuild.Text.Trim();
+            var build = combBuild.Text.Trim();
             var project = tbProject.Text.Trim();
             var testType = tbTestType.Text.Trim();
             var suiteName = tbSuiteName.Text.Trim();
@@ -361,12 +376,12 @@ namespace LiteTM
 
         private void btnSaveAs_Click(object sender, EventArgs e)
         {
-            tbBuild.ReadOnly = false;
+            //tbBuild.ReadOnly = false;
 
             var sortedTestCases = new List<QuickTestCase>();
             //if (dgvTestSuite.Rows.Count > 0)
             //{
-            var build = tbBuild.Text.Trim();
+            var build = combBuild.Text.Trim();
             var project = tbProject.Text.Trim();
             var testType = tbTestType.Text.Trim();
             var suiteName = tbSuiteName.Text.Trim();
@@ -384,11 +399,11 @@ namespace LiteTM
 
                 ToastHelper.Show("Test Suite 已成功保存到数据库", "middle", 1000);
             }
-            //}
-            //else
-            //{
-            //    MessageBox.Show("测试套件已经存在", "提示");
-            //}
+            
+            else
+            {
+                ToastHelper.Show("Test Suite已存在，不能另存", "middle", 1000);
+            }
 
         }
 
@@ -397,7 +412,7 @@ namespace LiteTM
             var result= MessageBox.Show("确定要删除该Test Suite吗？", "确认删除", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
             if (result == DialogResult.Yes) 
             {                 
-                var build = tbBuild.Text.Trim();
+                var build = combBuild.Text.Trim();
                 var project = tbProject.Text.Trim();
                 var testType = tbTestType.Text.Trim();
                 var suiteName = tbSuiteName.Text.Trim();

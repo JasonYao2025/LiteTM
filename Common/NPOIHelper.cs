@@ -932,7 +932,7 @@ namespace Common
                 // Open workbook (handles .xls and .xlsx)
                 workbook = OpenWorkbook(outputFile);
 
-                ICellStyle defaultStyle = CreateDataStyle(workbook, HorizontalAlignment.Left, HSSFColor.Grey50Percent.Index, HSSFColor.White.Index);
+                ICellStyle defaultStyle = CreateDataStyle(workbook, HorizontalAlignment.Left, HSSFColor.Black.Index, HSSFColor.White.Index);
 
                 // Get or create sheet
                 ISheet sheet = workbook.GetSheet(sheetname) ?? workbook.CreateSheet(sheetname);

@@ -36,12 +36,12 @@
             btnRemove = new Button();
             btnClearSuite = new Button();
             groupBox4 = new GroupBox();
+            combBuild = new ComboBox();
             btnDelSuite = new Button();
             btnSaveAs = new Button();
             labelSplit = new Label();
             tbSuiteName = new TextBox();
             label3 = new Label();
-            tbBuild = new TextBox();
             tbProject = new TextBox();
             tbTestType = new TextBox();
             label1 = new Label();
@@ -100,12 +100,12 @@
             // 
             // groupBox4
             // 
+            groupBox4.Controls.Add(combBuild);
             groupBox4.Controls.Add(btnDelSuite);
             groupBox4.Controls.Add(btnSaveAs);
             groupBox4.Controls.Add(labelSplit);
             groupBox4.Controls.Add(tbSuiteName);
             groupBox4.Controls.Add(label3);
-            groupBox4.Controls.Add(tbBuild);
             groupBox4.Controls.Add(tbProject);
             groupBox4.Controls.Add(btnSaveSuite);
             groupBox4.Controls.Add(tbTestType);
@@ -115,6 +115,13 @@
             resources.ApplyResources(groupBox4, "groupBox4");
             groupBox4.Name = "groupBox4";
             groupBox4.TabStop = false;
+            // 
+            // combBuild
+            // 
+            combBuild.DropDownStyle = ComboBoxStyle.DropDownList;
+            combBuild.FormattingEnabled = true;
+            resources.ApplyResources(combBuild, "combBuild");
+            combBuild.Name = "combBuild";
             // 
             // btnDelSuite
             // 
@@ -144,12 +151,6 @@
             // 
             resources.ApplyResources(label3, "label3");
             label3.Name = "label3";
-            // 
-            // tbBuild
-            // 
-            resources.ApplyResources(tbBuild, "tbBuild");
-            tbBuild.Name = "tbBuild";
-            tbBuild.ReadOnly = true;
             // 
             // tbProject
             // 
@@ -211,10 +212,10 @@
         private Label labelProduct;       
         private TextBox tbProject;
         private TextBox tbTestType;
-        private TextBox tbBuild;
         private Label label3;
         private TextBox tbSuiteName;
         private Button btnDelSuite;
         private Button btnSaveAs;
+        private ComboBox combBuild;
     }
 }

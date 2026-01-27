@@ -108,10 +108,11 @@ namespace LiteTM.BLL
         }
 
 
-        public static bool GetTestModuleFromSQLite(SQLiteHelper sQLiteHelper, string project, string type, out Dictionary<string, string> modules)
+        public static bool GetTestModuleFromSQLite(SQLiteHelper sQLiteHelper, string project, string type, out Dictionary<string, string> sortedModules)
         {
 
-            modules = new Dictionary<string, string>();
+            var modules = new Dictionary<string, string>();
+            sortedModules = new Dictionary<string, string>();
 
             string sqliteSQL = string.Format("SELECT module FROM project WHERE name='{0}'", project);
             //string sqliteSQL = string.Format("SELECT JSON_EXTRACT(test_case, '$.item') as module FROM test_case WHERE project='{0}' and test_type='{1}'", project, type);
@@ -121,15 +122,56 @@ namespace LiteTM.BLL
             {
                 for (int i = 0; i < dataTable.Rows.Count; i++)  //每一行是一个json数组，其实一个project和type只有一行
                 {
-                    var cases = JsonConvert.DeserializeObject<List<QuickTestCase>>(dataTable.Rows[i][0].ToString());
+                    var cases = dataTable.Rows[i][0].ToString().Split(';').ToList<string>();
                     foreach (var testCase in cases)
                     {
-                        var moduleName = testCase.item;
+                        var moduleName = testCase;
                         if (!modules.ContainsKey(moduleName))
                         {
                             modules.Add(moduleName, moduleName);
                         }
                     }
+                }
+
+
+                // 按module排序（不区分大小写，汉字按拼音首字母）
+                sortedModules = modules.OrderBy(kv =>
+                {
+                    var name = kv.Key ?? string.Empty;
+                    if (string.IsNullOrEmpty(name)) return string.Empty;
+                    var key = StringHelper.GetFirstPinyin(name) ?? string.Empty;
+                    return key.ToUpperInvariant();
+                })
+                   .ToDictionary(kv => kv.Key, kv => kv.Value);
+
+
+                return true;
+            }
+            return false;
+        }
+
+
+        public static bool GetTestBuildFromSQLite(SQLiteHelper sQLiteHelper, string project, string type, out Dictionary<string, string> sortedBuilds)
+        {
+
+            var builds = new Dictionary<string, string>();
+            sortedBuilds = new Dictionary<string, string>();
+
+            string sqliteSQL = string.Format("SELECT build FROM project WHERE name='{0}'", project);
+           
+            var dataTable = sQLiteHelper.ExecuteDataset(sqliteSQL, null).Tables[0];
+
+            if (dataTable.Rows.Count > 0)
+            {
+                for (int i = 0; i < dataTable.Rows.Count; i++)  //每一行是一个json数组，其实一个project和type只有一行
+                {
+                    var build = dataTable.Rows[i][0].ToString();
+
+                    if (!builds.ContainsKey(build))
+                    {
+                        builds.Add(build, build);
+                    }
+
                 }
                 return true;
             }

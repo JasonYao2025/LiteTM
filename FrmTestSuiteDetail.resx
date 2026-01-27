@@ -301,6 +301,27 @@
   <data name="&gt;&gt;groupBox2.ZOrder" xml:space="preserve">
     <value>0</value>
   </data>
+  <data name="combBuild.Location" type="System.Drawing.Point, System.Drawing">
+    <value>506, 31</value>
+  </data>
+  <data name="combBuild.Size" type="System.Drawing.Size, System.Drawing">
+    <value>125, 25</value>
+  </data>
+  <data name="combBuild.TabIndex" type="System.Int32, mscorlib">
+    <value>73</value>
+  </data>
+  <data name="&gt;&gt;combBuild.Name" xml:space="preserve">
+    <value>combBuild</value>
+  </data>
+  <data name="&gt;&gt;combBuild.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ComboBox, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;combBuild.Parent" xml:space="preserve">
+    <value>groupBox4</value>
+  </data>
+  <data name="&gt;&gt;combBuild.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
   <data name="btnDelSuite.Font" type="System.Drawing.Font, System.Drawing">
     <value>微软雅黑, 9pt</value>
   </data>
@@ -332,7 +353,7 @@
     <value>groupBox4</value>
   </data>
   <data name="&gt;&gt;btnDelSuite.ZOrder" xml:space="preserve">
-    <value>0</value>
+    <value>1</value>
   </data>
   <data name="btnSaveAs.Font" type="System.Drawing.Font, System.Drawing">
     <value>微软雅黑, 9pt</value>
@@ -365,7 +386,7 @@
     <value>groupBox4</value>
   </data>
   <data name="&gt;&gt;btnSaveAs.ZOrder" xml:space="preserve">
-    <value>1</value>
+    <value>2</value>
   </data>
   <data name="labelSplit.AutoSize" type="System.Boolean, mscorlib">
     <value>True</value>
@@ -389,7 +410,7 @@
     <value>groupBox4</value>
   </data>
   <data name="&gt;&gt;labelSplit.ZOrder" xml:space="preserve">
-    <value>2</value>
+    <value>3</value>
   </data>
   <data name="tbSuiteName.Location" type="System.Drawing.Point, System.Drawing">
     <value>704, 31</value>
@@ -410,7 +431,7 @@
     <value>groupBox4</value>
   </data>
   <data name="&gt;&gt;tbSuiteName.ZOrder" xml:space="preserve">
-    <value>3</value>
+    <value>4</value>
   </data>
   <data name="label3.Font" type="System.Drawing.Font, System.Drawing">
     <value>微软雅黑, 9pt</value>
@@ -446,27 +467,6 @@
     <value>groupBox4</value>
   </data>
   <data name="&gt;&gt;label3.ZOrder" xml:space="preserve">
-    <value>4</value>
-  </data>
-  <data name="tbBuild.Location" type="System.Drawing.Point, System.Drawing">
-    <value>500, 31</value>
-  </data>
-  <data name="tbBuild.Size" type="System.Drawing.Size, System.Drawing">
-    <value>125, 23</value>
-  </data>
-  <data name="tbBuild.TabIndex" type="System.Int32, mscorlib">
-    <value>67</value>
-  </data>
-  <data name="&gt;&gt;tbBuild.Name" xml:space="preserve">
-    <value>tbBuild</value>
-  </data>
-  <data name="&gt;&gt;tbBuild.Type" xml:space="preserve">
-    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
-  <data name="&gt;&gt;tbBuild.Parent" xml:space="preserve">
-    <value>groupBox4</value>
-  </data>
-  <data name="&gt;&gt;tbBuild.ZOrder" xml:space="preserve">
     <value>5</value>
   </data>
   <data name="tbProject.Location" type="System.Drawing.Point, System.Drawing">

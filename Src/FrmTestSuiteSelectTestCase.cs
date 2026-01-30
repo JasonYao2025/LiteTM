@@ -65,22 +65,43 @@ namespace LiteTM
         {
             if (string.IsNullOrEmpty(type) || string.IsNullOrEmpty(project)) { return; }
 
-            //先删除change事件，绑定数据后再添加change事件，否则会在绑定数据的时候就触发change事件，在事件中获取的value值出错
-            combModule.SelectedIndexChanged -= combModule_SelectedIndexChanged;
-            DataTable dt = null;
-            string sql = string.Format("SELECT DISTINCT module FROM test_case WHERE project = '{0}' and test_type = '{1}'", project, type);
-            try
+            ////先删除change事件，绑定数据后再添加change事件，否则会在绑定数据的时候就触发change事件，在事件中获取的value值出错
+            //combModule.SelectedIndexChanged -= combModule_SelectedIndexChanged;
+            //DataTable dt = null;
+            //string sql = string.Format("SELECT DISTINCT module FROM test_case WHERE project = '{0}' and test_type = '{1}'", project, type);
+            //try
+            //{
+            //    dt = Program.SQLiteHelper.ExecuteDataTable(sql);
+
+            //}
+            //catch { }
+            //combModule.DataSource = dt;
+            //combModule.DisplayMember = "module";  //显示列名
+            //combModule.ValueMember = "module";
+
+            //combModule.SelectedIndex = -1;
+            //combModule.SelectedIndexChanged += combModule_SelectedIndexChanged;
+
+
+            var cleanDictionary = new Dictionary<string, string>();
+            if (TestCaseOperation.GetTestModuleFromSQLite(Program.SQLiteHelper, project, type, out cleanDictionary))
             {
-                dt = Program.SQLiteHelper.ExecuteDataTable(sql);
+                if (cleanDictionary != null && cleanDictionary.Count > 0)
+                {
+                    combModule.Enabled = true;
 
+                    //先删除change事件，绑定数据后再添加change事件，否则会在绑定数据的时候就触发change事件，在事件中获取的value值出错
+                    combModule.SelectedIndexChanged -= combModule_SelectedIndexChanged;
+                    var moduleDict = cleanDictionary;
+                    combModule.DataSource = new BindingSource(moduleDict, null);
+                    combModule.DisplayMember = "Key";
+
+                    combModule.ValueMember = "Value";
+
+                    combModule.SelectedIndex = -1;
+                    combModule.SelectedIndexChanged += combModule_SelectedIndexChanged;
+                }
             }
-            catch { }
-            combModule.DataSource = dt;
-            combModule.DisplayMember = "module";  //显示列名
-            combModule.ValueMember = "module";
-
-            combModule.SelectedIndex = -1;
-            combModule.SelectedIndexChanged += combModule_SelectedIndexChanged;
         }
 
 

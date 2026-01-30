@@ -34,6 +34,7 @@
             btnExportToExcel = new Button();
             combSite = new ComboBox();
             groupBox1 = new GroupBox();
+            btnImportFromExcel = new Button();
             labelReportId = new Label();
             btnImportTestSuite = new Button();
             dgvTestReport = new DataGridView();
@@ -97,6 +98,7 @@
             // 
             // groupBox1
             // 
+            groupBox1.Controls.Add(btnImportFromExcel);
             groupBox1.Controls.Add(labelReportId);
             groupBox1.Controls.Add(btnImportTestSuite);
             groupBox1.Controls.Add(dgvTestReport);
@@ -105,6 +107,13 @@
             resources.ApplyResources(groupBox1, "groupBox1");
             groupBox1.Name = "groupBox1";
             groupBox1.TabStop = false;
+            // 
+            // btnImportFromExcel
+            // 
+            resources.ApplyResources(btnImportFromExcel, "btnImportFromExcel");
+            btnImportFromExcel.Name = "btnImportFromExcel";
+            btnImportFromExcel.UseVisualStyleBackColor = true;
+            btnImportFromExcel.Click += btnImportFromExcel_Click;
             // 
             // labelReportId
             // 
@@ -337,5 +346,6 @@
         private Button btnDelReport;
         private Button btnImportTestSuite;
         public Label labelReportId;
+        private Button btnImportFromExcel;
     }
 }

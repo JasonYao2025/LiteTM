@@ -6,6 +6,7 @@ using Common;
 using LiteTM.BLL;
 using LiteTM.Models;
 using Newtonsoft.Json;
+using NPOI.SS.Formula;
 using NPOI.SS.UserModel;
 using System.DirectoryServices.ActiveDirectory;
 
@@ -94,7 +95,7 @@ namespace LiteTM
             if (saveDialog.ShowDialog() == DialogResult.OK)
             {
 
-                ToastHelper.Show("测试报告导出开始，请耐心等待...", "middle", 1000);
+                //ToastHelper.Show("测试报告导出开始，请耐心等待...", "middle", 1000);
 
                 // 导出测试结果 sheet 并自动合并
                 int[] mergeColumns = { 1, 2 }; // 合并列，提供列编号数组即可
@@ -148,7 +149,7 @@ namespace LiteTM
 
                             }
                         }
-                        
+
                         MessageBox.Show("导出测试报告完成，路径是： " + saveDialog.FileName, "成功", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     }
                     catch (Exception ex)
@@ -220,7 +221,7 @@ namespace LiteTM
             dataGridView.Columns.Add("CaseIdColumn", "CaseId");
             //dataGridView.Columns.Add("IdColumn", "Id");
 
-            if (testResult!=null && testResult.Count > 0)
+            if (testResult != null && testResult.Count > 0)
             {
                 foreach (var tc in testResult)
                 {
@@ -265,7 +266,7 @@ namespace LiteTM
         {
 
             Build = combBuild.SelectedValue as string;
-            
+
         }
 
         private void combSite_SelectedIndexChanged(object sender, EventArgs e)
@@ -311,7 +312,7 @@ namespace LiteTM
             tbWechat.Text = "";
             tbApp.Text = "";
         }
-                
+
 
         private void btnGetTestReport_Click(object sender, EventArgs e)
         {
@@ -451,7 +452,7 @@ namespace LiteTM
                 }
             }
         }
-        
+
 
         /// <summary>
         /// 保存现有测试环境参数，以便导出测试报告时使用
@@ -483,7 +484,7 @@ namespace LiteTM
 
         private void btnNewTestEnv_Click(object sender, EventArgs e)
         {
-          
+
 
             if (string.IsNullOrEmpty(Project) || string.IsNullOrEmpty(Build) || string.IsNullOrEmpty(TestType) || string.IsNullOrEmpty(combSite.Text) || string.IsNullOrEmpty(combDevice.Text))
             {
@@ -547,7 +548,7 @@ namespace LiteTM
             if (testSuites.Count > 0)
             {
                 //有test suite 就直接打开
-                var frmTestReportSelect = new FrmTestReportSelect(Project, Build, TestType, this,true);
+                var frmTestReportSelect = new FrmTestReportSelect(Project, Build, TestType, this, true);
                 frmTestReportSelect.ShowDialog();
             }
             else
@@ -556,6 +557,109 @@ namespace LiteTM
                 return;
             }
 
+        }
+
+        private void btnImportFromExcel_Click(object sender, EventArgs e)
+        {
+            string sheetName = "";
+
+            dgvTestReport.Columns.Clear();
+            dgvTestReport.Rows.Clear();
+            if (string.IsNullOrEmpty(Project) || string.IsNullOrEmpty(Build) || string.IsNullOrEmpty(TestType))
+            {
+                MessageBox.Show("请先选择测试类型，项目名和测试版本", "提醒");
+                return;
+            }
+
+            var isDr = MessageBox.Show($"请检查是否要导入【" + combProject.Text + "】项目；测试类型为【" + combTestType.Text + "】的测试报告？", "确认导入", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (isDr == DialogResult.Yes)
+            {
+                OpenFileDialog openFileDialog = new OpenFileDialog
+                {
+                    Title = "选择Excel文件",
+                    Filter = "Excel文件 (*.xls;*.xlsx)|*.xls;*.xlsx",
+                    FilterIndex = 0,
+                    InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+                    Multiselect = false
+                };
+                if (openFileDialog.ShowDialog() == DialogResult.OK)
+                {
+                    string selectedFilePath = openFileDialog.FileName;
+
+                    try
+                    {
+                        ExcelHelper helper = new ExcelHelper();
+
+                        sheetName = ExcelHelper.GetSheetName(selectedFilePath, 1); // 默认获取第一个sheet名称
+
+                        if (string.IsNullOrEmpty(sheetName))
+                        {
+                            MessageBox.Show("Excel文件中没有找到test report内容，请检查！", "提醒");
+                            return;
+                        }
+
+
+                        var dt = helper.ReadExcelWithMergedCells(selectedFilePath, sheetName, true);
+
+                        // 在现有DataTable中添加序号列到第0列                  
+                        //dt.Columns.Add("序号", typeof(int)).SetOrdinal(0);        
+
+                        var testResults = new List<QuickTestResult>();
+
+                        // DataTable转换成List
+                        for (int i = 0; i < dt.Rows.Count; i++)
+                        {
+                            var testResult = new QuickTestResult();
+
+                            testResult.caseId = dt.Rows[i][0].ToString();
+                            testResult.item = dt.Rows[i][1].ToString();
+                            testResult.subItem = dt.Rows[i][2].ToString();
+                            testResult.steps = dt.Rows[i][3].ToString();
+                            testResult.expectedResult = dt.Rows[i][4].ToString(); ;
+                            testResult.testResult = dt.Rows[i][5].ToString();
+                            testResult.notes = dt.Rows[i][6].ToString();
+
+                            testResults.Add(testResult);
+                            //dt.Rows[i]["序号"] = i + 1;
+                        }
+
+                        FilloutDataGridView(dgvTestReport, testResults);
+
+
+                        var dtEnv = helper.ReadExcelWithMergedCells(selectedFilePath, "Introduction", false);
+                        if (dtEnv.Rows.Count >= 9)
+                        {
+                            //读取测试环境参数
+                            var hw = dtEnv.Rows[8][1].ToString().Split(';');
+                            var sw = dtEnv.Rows[9][1].ToString().Split(';');
+
+                            TestEnv.device = hw[0].ToString().Replace("Device:", "").Trim();
+                            TestEnv.deviceMode = hw[1].ToString().Replace(" Mode", "").Trim();
+                            TestEnv.deviceFW = hw[2].ToString().Replace(" FW:", "").Trim();
+                            TestEnv.siteName = sw[0].ToString().Replace("WebSite:", "").Trim();
+                            TestEnv.siteVersion = sw[1].ToString().Replace(" SiteVersion:", "").Trim();
+                            TestEnv.wechatVersion = sw[2].ToString().Replace("Wechat Miniprogram:", "").Trim();
+                            TestEnv.appVersion = sw[3].ToString().Replace(" APP:", "").Trim();
+
+                            FilloutTestEnvironment(TestEnv);
+
+                            SaveTestEnvironment(true);
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        if (ex.Message.Contains("正由另一进程使用"))
+                        {
+                            MessageBox.Show("请先关闭Excel文件", "提醒");
+                        }
+                        else
+                        {
+                            MessageBox.Show("Fail to import Excel" + ex.Message, "提醒");
+                        }
+                    }
+
+                }            
+            }
         }
     }
 }

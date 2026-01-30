@@ -38,6 +38,7 @@
             label1 = new Label();
             rtbNote = new RichTextBox();
             groupBox1 = new GroupBox();
+            label4 = new Label();
             labelProjectId = new Label();
             btnDel = new Button();
             tbBuild = new TextBox();
@@ -99,6 +100,8 @@
             // 
             // groupBox1
             // 
+            groupBox1.Controls.Add(label4);
+            groupBox1.Controls.Add(label1);
             groupBox1.Controls.Add(labelProjectId);
             groupBox1.Controls.Add(btnDel);
             groupBox1.Controls.Add(tbBuild);
@@ -114,6 +117,12 @@
             resources.ApplyResources(groupBox1, "groupBox1");
             groupBox1.Name = "groupBox1";
             groupBox1.TabStop = false;
+            // 
+            // label4
+            // 
+            resources.ApplyResources(label4, "label4");
+            label4.ForeColor = Color.IndianRed;
+            label4.Name = "label4";
             // 
             // labelProjectId
             // 
@@ -174,7 +183,6 @@
             // 
             resources.ApplyResources(this, "$this");
             AutoScaleMode = AutoScaleMode.Font;
-            Controls.Add(label1);
             Controls.Add(tbName);
             Controls.Add(gbProjectList);
             Controls.Add(labelProduct);
@@ -211,5 +219,6 @@
         private Label label3;
         private Button btnDel;
         private Label labelProjectId;
+        private Label label4;
     }
 }

@@ -32,7 +32,6 @@
     <Compile Remove="Common\MQTTClientHelper.cs" />
     <Compile Remove="Common\MQTTServerHelper.cs" />
     <Compile Remove="Common\MqttService.cs" />
-    <Compile Remove="Common\MySqlHelper.cs" />
   </ItemGroup>
 
   <ItemGroup>
@@ -42,6 +41,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Http.Abstractions" Version="2.3.0" />
     <PackageReference Include="Microsoft.International.Converters.PinYinConverter" Version="1.0.0" />
+    <PackageReference Include="MySql.Data" Version="9.6.0" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageReference Include="NPOI" Version="2.7.5" />
     <PackageReference Include="SourceGear.sqlite3" Version="3.50.4.2" />

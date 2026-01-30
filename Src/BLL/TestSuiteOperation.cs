@@ -96,13 +96,13 @@ namespace LiteTM.BLL
         /// <param name="build"></param>
         /// <param name="type"></param>
         /// <returns></returns>
-        public static bool SaveAsTestSuiteToSQLite(SQLiteHelper sQLiteHelper, DataGridView dataGrid, string project, string build, string type, string suiteName, out List<QuickTestCase> sortedTestCases)
+        public static bool SaveAsTestSuiteToSQLite(SQLiteHelper sQLiteHelper, DataGridView dataGrid, string project, string build, string type, string suiteName, out List<QuickTestCase> sortedTestCases, bool newSuite = false)
         {
             string sqliteSQL = "";
             var testCases = new List<QuickTestCase>();
             sortedTestCases = new List<QuickTestCase>();
 
-            if (dataGrid == null || dataGrid.Rows.Count <= 0) { return false; }
+            if (!newSuite &&(dataGrid == null || dataGrid.Rows.Count <= 0)) { return false; }
 
             //先删除已有的suite
             sqliteSQL = string.Format("SELECT id FROM test_suite WHERE project='{0}' and build='{1}' and test_type='{2}' and suite_name='{3}'", project, build, type, suiteName);

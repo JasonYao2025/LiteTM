@@ -6,6 +6,7 @@ using Common;
 using LiteTM.BLL;
 using LiteTM.Models;
 using NPOI.HPSF;
+using NPOI.SS.Formula.Functions;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -34,16 +35,19 @@ namespace LiteTM
             //填充
             if (dgvCase == null) { return; }
 
-            Dictionary<string, string> originalModule = new Dictionary<string, string>();
+            //Dictionary<string, string> originalModule = new Dictionary<string, string>();
             Dictionary<string, string> cleanModule = new Dictionary<string, string>();
-            for (int i = 0; i < dgvCase.Rows.Count; i++)
+            //for (int i = 0; i < dgvCase.Rows.Count; i++)
+            //{
+            //    originalModule.Add(i.ToString(), dgvCase.Rows[i].Cells[2].Value.ToString());
+            //}
+            //DictionaryHelper.CleanDictionary(originalModule, out cleanModule); //去重，去空
+
+
+            if (TestProjectOperation.GetTestModuleFromSQLite(Program.SQLiteHelper, project, type, out cleanModule))
             {
-                originalModule.Add(i.ToString(), dgvCase.Rows[i].Cells[2].Value.ToString());
-            }
-
-            DictionaryHelper.CleanDictionary(originalModule, out cleanModule); //去重，去空
-
-            FilloutComboModule(cleanModule);
+                FilloutComboModule(cleanModule);
+            }            
 
             DgvTestCase= dgvCase;
             RowNumber = currentRow;
@@ -67,8 +71,9 @@ namespace LiteTM
 
             comboModule.ValueMember = "Value";
 
-            comboModule.SelectedIndex = 0;
-            comboModule.SelectedIndexChanged += comboModule_SelectedIndexChanged;
+            comboModule.SelectedIndex = -1;
+            comboModule.SelectedIndexChanged += comboModule_SelectedIndexChanged;          
+
         }
 
 

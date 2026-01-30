@@ -6,6 +6,7 @@ using NPOI.SS.UserModel;
 using NPOI.SS.Util;
 using NPOI.XSSF.UserModel;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Data;
 using System.IO;
@@ -42,7 +43,7 @@ namespace Common
                     : workbook.GetSheet(sheetName);
 
                 // 处理合并单元格区域
-                var mergedRegions = sheet.MergedRegions; 
+                var mergedRegions = sheet.MergedRegions;
                 ISet<CellRangeAddress> set = new HashSet<CellRangeAddress>(mergedRegions);
 
                 // 读取表头
@@ -143,7 +144,7 @@ namespace Common
         {
             if (dataGridView == null || dataGridView.Rows.Count == 0)
             {
-                MessageBox.Show("没有数据可以导出！", "提示",MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("没有数据可以导出！", "提示", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return false;
             }
 
@@ -151,7 +152,7 @@ namespace Common
             {
                 // 创建工作簿
                 IWorkbook workbook = CreateWorkbook(filePath);
-                for(int num=0; num<workbook.NumberOfSheets;num++)
+                for (int num = 0; num < workbook.NumberOfSheets; num++)
                 {
                     if (workbook.GetSheetAt(num).SheetName == sheetName)
                     {
@@ -166,7 +167,7 @@ namespace Common
                 ExportHeader(workbook, sheet, dataGridView);
 
                 // 导出数据,其中第5列是测试结果，第0列是序号
-                ExportData(workbook, sheet, dataGridView, mergeColumns,5,0);  
+                ExportData(workbook, sheet, dataGridView, mergeColumns, 5, 0);
 
                 // 自动合并单元格
                 if (mergeColumns != null && mergeColumns.Length > 0)
@@ -182,7 +183,7 @@ namespace Common
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"导出测试结果失败：{ex.Message}", "错误",  MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show($"导出测试结果失败：{ex.Message}", "错误", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;
             }
         }
@@ -228,7 +229,7 @@ namespace Common
         /// <summary>
         /// 导出表头
         /// </summary>
-        private  void ExportHeader(IWorkbook workbook, ISheet sheet, DataGridView dataGridView)
+        private void ExportHeader(IWorkbook workbook, ISheet sheet, DataGridView dataGridView)
         {
             IRow headerRow = sheet.CreateRow(0);
             ICellStyle headerStyle = CreateHeaderStyle(workbook);
@@ -247,12 +248,12 @@ namespace Common
         /// <summary>
         /// 导出数据行
         /// </summary>
-        private void ExportData(IWorkbook workbook, ISheet sheet, DataGridView dataGridView, int[] mergeColumns, int resultCol,int noCol)
+        private void ExportData(IWorkbook workbook, ISheet sheet, DataGridView dataGridView, int[] mergeColumns, int resultCol, int noCol)
         {
-            ICellStyle evenRowStyle = CreateDataStyle(workbook, HorizontalAlignment.Left,HSSFColor.Black.Index, HSSFColor.White.Index);
+            ICellStyle evenRowStyle = CreateDataStyle(workbook, HorizontalAlignment.Left, HSSFColor.Black.Index, HSSFColor.White.Index);
             ICellStyle oddRowStyle = CreateDataStyle(workbook, HorizontalAlignment.Left, HSSFColor.Black.Index, HSSFColor.Grey25Percent.Index);
-            ICellStyle passEvenResultStyle = CreateDataStyle(workbook, HorizontalAlignment.Center,HSSFColor.Green.Index,HSSFColor.White.Index);
-            ICellStyle failEvenResultStyle = CreateDataStyle(workbook, HorizontalAlignment.Center,HSSFColor.Red.Index, HSSFColor.White.Index);
+            ICellStyle passEvenResultStyle = CreateDataStyle(workbook, HorizontalAlignment.Center, HSSFColor.Green.Index, HSSFColor.White.Index);
+            ICellStyle failEvenResultStyle = CreateDataStyle(workbook, HorizontalAlignment.Center, HSSFColor.Red.Index, HSSFColor.White.Index);
             ICellStyle defaultEvenResultStyle = CreateDataStyle(workbook, HorizontalAlignment.Center, HSSFColor.Grey50Percent.Index, HSSFColor.White.Index);
             ICellStyle passOddResultStyle = CreateDataStyle(workbook, HorizontalAlignment.Center, HSSFColor.Green.Index, HSSFColor.Grey25Percent.Index);
             ICellStyle failOddResultStyle = CreateDataStyle(workbook, HorizontalAlignment.Center, HSSFColor.Red.Index, HSSFColor.Grey25Percent.Index);
@@ -269,6 +270,8 @@ namespace Common
                 ICellStyle currentFailStyle = (rowIndex % 2 == 0) ? failEvenResultStyle : failOddResultStyle; //根据行号奇偶选择样式
                 ICellStyle currentDefaultStyle = (rowIndex % 2 == 0) ? defaultEvenResultStyle : defaultOddResultStyle; //根据行号奇偶选择样式
 
+                int maxLinesInRow = 1; // 用于计算行高
+
                 for (int colIndex = 0; colIndex < dataGridView.Columns.Count; colIndex++)
                 {
                     if (!dataGridView.Columns[colIndex].Visible) continue;
@@ -278,14 +281,18 @@ namespace Common
 
                     ///奇偶行设定不同的背景色
                     bool isMergeColumn = false;
-                    foreach (var num in mergeColumns)
+                    if (mergeColumns != null)
                     {
-                        if (colIndex == num)   //判断是否是合并列，只要是，循环退出
+                        foreach (var num in mergeColumns)
                         {
-                            isMergeColumn = true;
-                            break;
-                        }                                            
+                            if (colIndex == num)   //判断是否是合并列，只要是，循环退出
+                            {
+                                isMergeColumn = true;
+                                break;
+                            }
+                        }
                     }
+
                     if (!isMergeColumn)   //非合并列，隔行设背景色
                     {
                         cell.CellStyle = currentStyle;
@@ -299,7 +306,7 @@ namespace Common
                     // 针对"Test Result"列（第5列）设置特殊颜色
                     if (colIndex == resultCol) // Test Result列索引
                     {
-                        string status = dgvRow.Cells[colIndex].Value.ToString();
+                        string status = dgvRow.Cells[colIndex].Value?.ToString() ?? string.Empty;
 
                         if (status == "Pass")
                         {
@@ -317,28 +324,41 @@ namespace Common
 
                     // 针对"序号"列（第0列）,设置为数字格式,并且从1开始编号
                     if (colIndex == noCol) // 
-                    {                        
-                       cell.CellStyle.DataFormat = workbook.CreateDataFormat().GetFormat("0"); // 设置为数字格式
-                       cell.SetCellValue(rowIndex + 1); // 设置序号，从1开始
+                    {
+                        cell.CellStyle.DataFormat = workbook.CreateDataFormat().GetFormat("0"); // 设置为数字格式
+                        cell.SetCellValue(rowIndex + 1); // 设置序号，从1开始
                     }
 
-                    
+                    // 统计当前单元格文本的行数（考虑换行符）
+                    string cellText = GetCellValue(cell);
+                    if (!string.IsNullOrEmpty(cellText))
+                    {
+                        var lines = cellText.Split(new[] { "\r\n", "\n" }, StringSplitOptions.None);
+                        if (lines.Length > maxLinesInRow) maxLinesInRow = lines.Length;
+                    }
+
                     // 自动调整列宽
                     sheet.AutoSizeColumn(colIndex);
                 }
-                sheet.AutoSizeRow(rowIndex);  //自动调整行高
 
-                // 设置行高
-                //excelRow.HeightInPoints = 20;
+                // 根据最大行数计算行高（单位：点）
+                // 每行文本大约占 15pt（可根据字体大小调整），最小 20pt，上限 200pt
+                double approximatePerLinePt = 15.0;
+                double calculatedHeight = Math.Max(20.0, maxLinesInRow * approximatePerLinePt);
+                calculatedHeight = Math.Min(calculatedHeight, 200.0);
+                excelRow.HeightInPoints = (float)calculatedHeight;
+
+                // 保留原来的注释：不再使用 AutoSizeRow（部分 NPOI 版本可能没有该方法）
+                // sheet.AutoSizeRow(rowIndex);  //自动调整行高
             }
 
-           
+
         }
 
         /// <summary>
         /// 自动合并单元格 - 优化算法
         /// </summary>
-        private  void AutoMergeCells(ISheet sheet, int rowCount, int[] mergeColumns)
+        private void AutoMergeCells(ISheet sheet, int rowCount, int[] mergeColumns)
         {
             foreach (int colIndex in mergeColumns)
             {
@@ -431,7 +451,7 @@ namespace Common
         /// <summary>
         /// 设置单元格值
         /// </summary>
-        private  void SetCellValue(ICell cell, object value)
+        private void SetCellValue(ICell cell, object value)
         {
             if (value == null) return;
 
@@ -463,7 +483,7 @@ namespace Common
                     break;
             }
         }
-   
+
 
         /// <summary>
         /// 创建表头样式
@@ -495,14 +515,14 @@ namespace Common
         /// <summary>
         /// 创建默认数据行样式
         /// </summary>
-        private static ICellStyle CreateDataStyle(IWorkbook workbook, HorizontalAlignment horizontalAlignment, short fontColor,short foreGroundColor)
+        private static ICellStyle CreateDataStyle(IWorkbook workbook, HorizontalAlignment horizontalAlignment, short fontColor, short foreGroundColor)
         {
             ICellStyle style = workbook.CreateCellStyle();
             IFont font = workbook.CreateFont();
 
             font.FontName = "微软雅黑";
             font.FontHeightInPoints = 10;
-            font.Color = fontColor; 
+            font.Color = fontColor;
 
             style.SetFont(font);
             style.Alignment = horizontalAlignment;
@@ -510,7 +530,7 @@ namespace Common
             style.FillForegroundColor = foreGroundColor;
             style.FillPattern = FillPattern.SolidForeground;  //这句一定要，否则上面一句不起效
             style.WrapText = true;
-          
+
             // 设置边框
             style.BorderBottom = BorderStyle.Thin;
             style.BorderLeft = BorderStyle.Thin;
@@ -533,5 +553,22 @@ namespace Common
 
         #endregion
 
-    }   
+
+        public static string GetSheetName(string outputFile, int sheetNumber)
+        {
+            string sheetName = string.Empty;
+
+            using (FileStream fs = new FileStream(outputFile, FileMode.Open, FileAccess.Read))
+            {
+                IWorkbook workbook = Path.GetExtension(outputFile).ToLower() == ".xlsx"
+                    ? new XSSFWorkbook(fs)
+                    : new HSSFWorkbook(fs) as IWorkbook;
+
+                sheetName = workbook.GetSheetName(sheetNumber);
+
+            }
+
+            return sheetName;
+        }
+    }
 }
